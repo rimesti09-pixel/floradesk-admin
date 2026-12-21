@@ -19,5 +19,14 @@ services:
     depends_on:
       - db
 
+  php:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/app
+    depends_on:
+      - db
+
 volumes:
   db_data:

@@ -5,13 +5,13 @@ session_start();
 require 'config.php';
 require 'src/plantes.php';
 
-// verifier la methode
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: index.php');
     exit;
 }
 
-// verifier id
+
 $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
 if (!$id || $id <= 0) {
@@ -20,7 +20,7 @@ if (!$id || $id <= 0) {
     exit;
 }
 
-// supprimer
+
 try {
     supprimerPlante($pdo, $id);
 
@@ -36,6 +36,5 @@ try {
     }
 }
 
-// redirection
 header('Location: index.php');
 exit;

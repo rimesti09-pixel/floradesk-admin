@@ -1,16 +1,35 @@
 <?php
 
-function getPlantes($pdo) {
+function getPlantes($pdo, $categorie = "", $recherche = "") {
 
     $sql = "SELECT Plante.*, Categorie.nom AS categorie
             FROM Plante
             INNER JOIN Categorie
-            ON Plante.categorie_id = Categorie.id
-            ORDER BY Plante.nom";
+            ON Plante.categorie_id = Categorie.id";
 
-    $resultat = $pdo->query($sql);
+    $conditions = [];
+    $params = [];
 
-    return $resultat->fetchAll();
+    if ($categorie !== "") {
+        $conditions[] = "Plante.categorie_id = ?";
+        $params[] = $categorie;
+    }
+
+    if ($recherche !== "") {
+        $conditions[] = "Plante.nom LIKE ?";
+        $params[] = "%" . $recherche . "%";
+    }
+
+    if (!empty($conditions)) {
+        $sql .= " WHERE " . implode(" AND ", $conditions);
+    }
+
+    $sql .= " ORDER BY Plante.nom";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll();
 }
 function getPlante($pdo, $id) {
     $sql = "SELECT * FROM Plante WHERE id = ?";
@@ -20,7 +39,7 @@ function getPlante($pdo, $id) {
     return $stmt->fetch();
 }
 
-// ajouter
+
 function ajouterPlante($pdo, $nom, $prix, $stock, $seuil, $categorie) {
     $sql = "INSERT INTO Plante
             (nom, prix_vente, stock, seuil_alerte, categorie_id)
@@ -30,7 +49,7 @@ function ajouterPlante($pdo, $nom, $prix, $stock, $seuil, $categorie) {
     $stmt->execute([$nom, $prix, $stock, $seuil, $categorie]);
 }
 
-// modifier
+
 function modifierPlante($pdo, $id, $nom, $prix, $stock, $seuil, $categorie) {
     $sql = "UPDATE Plante
             SET nom = ?, prix_vente = ?, stock = ?,

@@ -4,8 +4,16 @@ session_start();
 
 require 'config.php';
 require 'src/plantes.php';
+require 'src/categories.php';
 
-$plantes = getPlantes($pdo);
+$categorie = filter_input(INPUT_GET, 'categorie', FILTER_VALIDATE_INT);
+$categorie = $categorie > 0 ? $categorie : "";
+
+$recherche = $_GET['recherche'] ?? "";
+$recherche = is_string($recherche) ? trim($recherche) : "";
+
+$plantes = getPlantes($pdo, $categorie, $recherche);
+$categories = getCategories($pdo);
 
 require 'includes/header.php';
 ?>
@@ -22,7 +30,35 @@ require 'includes/header.php';
 <?php } ?>
 
 <br><br>
+<form method="GET">
 
+    <select name="categorie">
+        <option value="">Toutes</option>
+
+        <?php foreach ($categories as $cat) { ?>
+
+            <option value="<?= htmlspecialchars($cat['id']) ?>"
+                <?= $categorie == $cat['id'] ? 'selected' : '' ?>>
+
+                <?= htmlspecialchars($cat['nom']) ?>
+
+            </option>
+
+        <?php } ?>
+
+    </select>
+
+    <input type="text" name="recherche"
+           placeholder="Rechercher une plante"
+           value="<?= htmlspecialchars($recherche) ?>">
+
+    <button type="submit">Filtrer</button>
+
+    <a href="index.php">Réinitialiser</a>
+
+</form>
+
+<br>
 <table>
     <tr>
         <th>Nom</th>

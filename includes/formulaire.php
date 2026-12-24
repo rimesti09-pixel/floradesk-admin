@@ -28,7 +28,7 @@ foreach ($erreurs as $erreur) {
 
         <?php foreach ($categories as $cat) { ?>
 
-            <option value="<?php echo $cat['id']; ?>"
+            <option value="<?php echo htmlspecialchars($cat['id']); ?>"
                 <?php
                 if ($categorie == $cat['id']) {
                     echo "selected";

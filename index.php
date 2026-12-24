@@ -47,6 +47,15 @@ require 'includes/header.php';
                 <a href="modifier.php?id=<?= htmlspecialchars($plante['id']) ?>">
                     Modifier
                 </a>
+             <form method="POST" action="supprimer.php" 
+                     onsubmit="return confirm('Supprimer cette plante ?');">
+
+               <input type="hidden" name="id"
+                    value="<?= htmlspecialchars($plante['id']) ?>">
+
+        <button type="submit">Supprimer</button>
+
+             </form>
             </td>
 
         </tr>

@@ -59,3 +59,27 @@ function modifierPlante($pdo, $id, $nom, $prix, $stock, $seuil, $categorie) {
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$nom, $prix, $stock, $seuil, $categorie, $id]);
 }
+function supprimerPlante($pdo, $id) {
+
+    try {
+        $pdo->beginTransaction();
+
+        $sql = "DELETE FROM Fournisseur_Plante WHERE plante_id = ?";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$id]);
+
+        $sql = "DELETE FROM Plante WHERE id = ?";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$id]);
+
+        $pdo->commit();
+
+    } catch (PDOException $e) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        throw $e;
+    }
+}
